@@ -399,7 +399,7 @@ async function authSubmit(){
     if(authMode==='up'){const r=await sb.auth.signUp({email:em,password:pw,options:{data:{name:nm},emailRedirectTo:CFG.site}});if(r.error)throw r.error;if(nm){profileName=nm.slice(0,40);ls.set('pname',profileName)}if(r.data.session)enterCloud(r.data.session.user);else{authMode='in';authMsg='Almost there: open the email we just sent, tap the confirm link, then sign in here.';render()}}
     else if(authMode==='forgot'){const r=await sb.auth.resetPasswordForEmail(em,{redirectTo:CFG.site});if(r.error)throw r.error;authMode='in';authMsg='If that email has an account, a reset link is on its way.';render()}
     else{const r=await sb.auth.signInWithPassword({email:em,password:pw});if(r.error)throw r.error;enterCloud(r.data.user)}
-  }catch(e){msg(e&&e.message?e.message:'Something went wrong. Try again.')}
+  }catch(e){const t=String(e&&e.message||'');msg(/not authori[sz]ed/i.test(t)?'This app can’t send emails to that address yet. Ask the person who shared it with you.':/invalid login/i.test(t)?'That email and password don’t match. Check them, or create an account.':/already registered|already exists/i.test(t)?'There’s already an account with that email. Sign in instead.':/at least 6|weak/i.test(t)?'Use a password of at least 6 characters.':/fetch|network/i.test(t)?'Can’t reach the server. Check your internet and try again.':(t||'Something went wrong. Try again.'))}
 }
 async function signOut(){
   if(Object.keys(pend).length){await flush()}
