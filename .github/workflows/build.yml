@@ -65,11 +65,8 @@ jobs:
             --notes "Build ${{ github.run_number }} from ${GITHUB_SHA::7}. On your Android phone, download ManyHats.apk and open it to install or update."
 
   web:
-    name: Web app (GitHub Pages)
+    name: Web app (build)
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - name: Prepare the web app
@@ -78,5 +75,14 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web
+
+  deploy:
+    name: Web app (publish to GitHub Pages)
+    needs: web
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
