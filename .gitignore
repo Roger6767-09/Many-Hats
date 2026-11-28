@@ -1,0 +1,10 @@
+.gradle/
+build/
+android/app/build/
+android/app/src/main/assets/
+local.properties
+*.keystore
+*.iml
+.idea/
+web/supabase.js
+web/icon-*.png

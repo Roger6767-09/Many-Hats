@@ -1,0 +1,82 @@
+name: Build and publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  android:
+    name: Android app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Prepare the web app
+        run: bash scripts/prepare.sh
+      - name: Put the web app inside the Android app
+        run: |
+          mkdir -p android/app/src/main/assets
+          cp web/index.html web/config.js web/supabase.js android/app/src/main/assets/
+      - name: Load the signing key
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            echo "::add-mask::${KEYSTORE%%:*}"
+            echo "${KEYSTORE#*:}" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "KS_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+            echo "KS_PASS=${KEYSTORE%%:*}" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No KEYSTORE secret yet, so this build uses a temporary key. Add the secret so later builds can update the app in place."
+          fi
+      - name: Build the APK
+        working-directory: android
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: gradle assembleRelease --no-daemon --stacktrace
+      - name: Name the APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk ManyHats.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ManyHats-apk
+          path: ManyHats.apk
+      - name: Publish the "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest -y --cleanup-tag || true
+          gh release create latest ManyHats.apk --title "Many Hats (latest)" --latest \
+            --notes "Build ${{ github.run_number }} from ${GITHUB_SHA::7}. On your Android phone, download ManyHats.apk and open it to install or update."
+
+  web:
+    name: Web app (GitHub Pages)
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare the web app
+        run: bash scripts/prepare.sh
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: deploy
+        uses: actions/deploy-pages@v4
