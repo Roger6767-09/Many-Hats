@@ -2,6 +2,6 @@
 window.HATS_CONFIG = {
   url: '',
   key: '',
-  site: 'https://roger6767-09.github.io/many-hats/',
+  site: 'https://roger6767-09.github.io/Many-Hats/',
   apk: 'https://github.com/Roger6767-09/many-hats/releases/latest/download/ManyHats.apk'
 };

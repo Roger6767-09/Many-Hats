@@ -4,7 +4,7 @@ A visual to-do desk for people who wear many hats. Every role gets its own colou
 
 ## Use it
 
-- **On the web, iPhone or laptop:** open https://roger6767-09.github.io/many-hats/ and create an account. To add it to your home screen, use your browser's *Add to Home screen* or *Install* option.
+- **On the web, iPhone or laptop:** open https://roger6767-09.github.io/Many-Hats/ and create an account. To add it to your home screen, use your browser's *Add to Home screen* or *Install* option.
 - **On Android:** download [ManyHats.apk](https://github.com/Roger6767-09/many-hats/releases/latest/download/ManyHats.apk) on your phone and open it. Android will ask you to allow installs from your browser the first time. Then long-press your home screen → **Widgets** → **Many Hats** for the dashboard widget.
 
 Your tasks are private to your account (row-level security in Supabase) and sync across every device you sign in on. You can also use it without an account, on one device.
